@@ -1,0 +1,28 @@
+{
+  "name": "smartvcs",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SmartVCS blue command center for smart resource allocation and volunteer coordination.",
+  "main": "index.js",
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm start --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "seed": "node scripts/seedData.js",
+    "test": "echo \"Run package-specific tests from frontend or backend.\""
+  },
+  "keywords": [
+    "smartvcs",
+    "volunteers",
+    "coordination",
+    "react",
+    "express",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "mongoose": "^9.4.1"
+  }
+}

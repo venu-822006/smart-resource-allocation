@@ -1,0 +1,453 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 280px;
+  background: var(--bg-sidebar);
+  color: #fff;
+  padding: 18px 14px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: width 0.2s ease, transform 0.2s ease;
+  box-shadow: 24px 0 60px rgba(7, 21, 47, 0.18);
+  z-index: 20;
+}
+
+.sidebar-closed .sidebar {
+  width: 92px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(255, 255, 255, 0.14));
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.brand-copy {
+  flex: 1;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sidebar-toggle {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(59, 130, 246, 0.44));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 30px rgba(7, 21, 47, 0.18);
+}
+
+.nav-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.nav-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nav-caption {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.sidebar-closed .brand-copy,
+.sidebar-closed .nav-copy,
+.sidebar-closed .sidebar-summary,
+.sidebar-closed .sidebar-user-copy {
+  display: none;
+}
+
+.sidebar-summary,
+.sidebar-user {
+  margin-top: auto;
+  border-radius: 22px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-summary h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sidebar-summary strong {
+  font-size: 20px;
+  display: block;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.22);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.sidebar-user-copy {
+  flex: 1;
+}
+
+.sidebar-user-copy strong {
+  display: block;
+  font-size: 13px;
+}
+
+.sidebar-user-copy span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.logout-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.main-content {
+  flex: 1;
+  padding: 18px 20px 28px;
+}
+
+.shell-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 6px 18px;
+}
+
+.shell-heading h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.shell-heading p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  max-width: 720px;
+}
+
+.shell-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.command-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 320px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(59, 130, 246, 0.16);
+  box-shadow: var(--shadow);
+}
+
+.command-search span {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.command-search input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  padding: 0;
+}
+
+.alert-toggle {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.alert-count {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.alert-drawer {
+  margin-bottom: 18px;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(59, 130, 246, 0.14);
+  box-shadow: var(--shadow);
+}
+
+.alert-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.alert-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.alert-filter {
+  border: 1px solid rgba(59, 130, 246, 0.16);
+  background: rgba(15, 77, 216, 0.04);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alert-filter.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+  border-color: transparent;
+}
+
+.alert-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.alert-item {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(15, 77, 216, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.12);
+}
+
+.alert-item.unread {
+  border-color: rgba(239, 68, 68, 0.24);
+  box-shadow: 0 12px 24px rgba(15, 77, 216, 0.08);
+}
+
+.alert-item.read {
+  opacity: 0.88;
+}
+
+.alert-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.alert-meta span:last-child {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.alert-item strong {
+  display: block;
+  font-size: 13px;
+}
+
+.alert-item p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.alert-actions {
+  margin-top: 12px;
+}
+
+.alert-empty {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px dashed rgba(59, 130, 246, 0.2);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.content-wrapper {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(135deg, #dbeafe, #eff6ff);
+  color: var(--primary-dark);
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(59, 130, 246, 0.18);
+  text-align: center;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+
+  .sidebar-closed .sidebar {
+    width: 100%;
+  }
+
+  .main-content {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .main-content {
+    padding: 16px;
+  }
+
+  .shell-header,
+  .alert-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .command-search {
+    min-width: 100%;
+  }
+}
