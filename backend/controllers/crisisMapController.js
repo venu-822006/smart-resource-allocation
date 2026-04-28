@@ -7,6 +7,7 @@ const CrisisZone = require('../models/CrisisZone');
 const Incident = require('../models/Incident');
 const DisasterMessage = require('../models/DisasterMessage');
 const Volunteer = require('../models/Volunteer');
+const EmergencyCall = require('../models/EmergencyCall');
 const { runFullImport, getImportStats } = require('../services/csvImportService');
 const path = require('path');
 
@@ -247,12 +248,16 @@ exports.getMessages = async (req, res, next) => {
  */
 exports.getMapOverview = async (req, res, next) => {
   try {
-    const [zones, recentIncidents, stats] = await Promise.all([
+    const [zones, recentIncidents, emergencyCalls, stats] = await Promise.all([
       CrisisZone.find({}).lean(),
       Incident.find({ status: { $ne: 'resolved' } })
         .sort({ timestamp: -1 })
         .limit(500)
         .select('lat lng category priority status township title timestamp')
+        .lean(),
+      EmergencyCall.find({})
+        .limit(1000)
+        .select('lat lng desc title timeStamp twp addr')
         .lean(),
       getMapStats()
     ]);
@@ -268,11 +273,25 @@ exports.getMapOverview = async (req, res, next) => {
       mapColor: getIncidentColor(i)
     }));
 
+    // Format emergency calls for heatmap
+    const formattedCalls = emergencyCalls.map(call => ({
+      _id: call._id,
+      lat: call.lat,
+      lng: call.lng,
+      title: call.title,
+      desc: call.desc,
+      township: call.twp,
+      addr: call.addr,
+      timestamp: call.timeStamp,
+      category: call.title?.split(':')[0] || 'Other',
+      mapColor: getIncidentColor({ category: call.title?.split(':')[0] || 'Other' })
+    }));
+
     res.json({
       success: true,
       data: {
         zones: coloredZones,
-        incidents: coloredIncidents,
+        incidents: [...coloredIncidents, ...formattedCalls],
         stats
       }
     });
@@ -290,8 +309,21 @@ exports.getMapOverview = async (req, res, next) => {
 exports.triggerImport = async (req, res, next) => {
   try {
     const dataDir = req.body.dataDir || path.join(__dirname, '../../data/raw');
-    // Run async, respond immediately
+
+    // Run both import processes
     runFullImport(dataDir).catch(console.error);
+
+    // Also run the massive 911 data ingest
+    const { spawn } = require('child_process');
+    const ingestProcess = spawn('node', ['scripts/massiveIngest.js'], {
+      cwd: path.join(__dirname, '../..'),
+      stdio: 'inherit'
+    });
+
+    ingestProcess.on('close', (code) => {
+      console.log(`Massive ingest process exited with code ${code}`);
+    });
+
     res.json({ success: true, message: 'Import pipeline started', dataDir });
   } catch (err) {
     next(err);

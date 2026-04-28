@@ -75,11 +75,10 @@ export const surveyAPI = {
   processAll: () => api.post('/surveys/process-all'),
 };
 
-export const reportAPI = {
-  getImpact: (params) => api.get('/reports/impact', { params }),
-  getVolunteerPerformance: (params) => api.get('/reports/volunteer-performance', { params }),
-  getUnresolved: (days, city) => api.get('/reports/unresolved', { params: { days, city } }),
-  getCoverage: (city) => api.get('/reports/coverage', { params: { city } }),
+export const crisisMapAPI = {
+  getOverview: () => api.get('/crisis-map/overview'),
+  triggerImport: (dataDir) => api.post('/crisis-map/import', { dataDir }),
+  getImportStats: () => api.get('/crisis-map/import/stats'),
 };
 
 export default api;

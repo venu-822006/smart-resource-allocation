@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import VolunteerCard from '../components/volunteers/VolunteerCard';
-import { volunteerAPI } from '../services/apiService';
+import CrisisMap from '../components/volunteers/CrisisMap';
+import { volunteerAPI, crisisMapAPI } from '../services/apiService';
 import { formatNumber } from '../utils';
+import { useAuthStore } from '../store';
 
 const VolunteersPage = () => {
+  const { user } = useAuthStore();
   const [volunteers, setVolunteers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
   const [cityFilter, setCityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('reliability');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentUserStatus, setCurrentUserStatus] = useState('active');
+  const [heatmapData, setHeatmapData] = useState([]);
+  const [importing, setImporting] = useState(false);
 
   const loadVolunteers = async () => {
     try {
@@ -23,9 +29,48 @@ const VolunteersPage = () => {
     }
   };
 
+  const loadHeatmapData = async () => {
+    try {
+      const response = await crisisMapAPI.getOverview();
+      setHeatmapData(response.data.data?.incidents || []);
+    } catch (error) {
+      console.warn('Heatmap data not available:', error);
+    }
+  };
+
+  const handleImportData = async () => {
+    setImporting(true);
+    try {
+      await crisisMapAPI.triggerImport('../../data/raw');
+      toast.success('Data import started. This may take a few minutes.');
+      // Reload data after import
+      setTimeout(() => {
+        loadVolunteers();
+        loadHeatmapData();
+      }, 3000);
+    } catch (error) {
+      toast.error('Failed to start data import.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleUserStatusChange = async (newStatus) => {
+    try {
+      await volunteerAPI.updateStatus(user?._id || user?.id || localStorage.getItem('userId'), newStatus);
+      setCurrentUserStatus(newStatus);
+      toast.success(`Your status updated to ${newStatus}.`);
+      loadVolunteers(); // Refresh the list
+    } catch (error) {
+      toast.error('Unable to update your status.');
+    }
+  };
+
   useEffect(() => {
     loadVolunteers();
-  }, []);
+    loadHeatmapData();
+    setCurrentUserStatus(user?.status || 'active');
+  }, [user?.status]);
 
   const cities = Array.from(new Set(volunteers.map((volunteer) => volunteer.location?.city).filter(Boolean)));
 
@@ -71,6 +116,14 @@ const VolunteersPage = () => {
           <button type="button" className="btn btn-primary" onClick={() => toast.success('Registration flow can be added next.')}>
             Add personnel
           </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={handleImportData}
+            disabled={importing}
+          >
+            {importing ? 'Importing...' : 'Import Data'}
+          </button>
         </div>
 
         <div className="summary-grid">
@@ -88,6 +141,23 @@ const VolunteersPage = () => {
             <div className="metric-label">Avg reliability</div>
             <div className="metric-value">{formatNumber(avgReliability)}</div>
             <div className="metric-note">Network confidence score</div>
+          </div>
+          <div className="metric-card">
+            <div className="metric-label">Your status</div>
+            <div className="metric-value">
+              <select
+                className="filter-select"
+                value={currentUserStatus}
+                onChange={(e) => handleUserStatusChange(e.target.value)}
+                style={{ fontSize: '16px', fontWeight: 'bold' }}
+              >
+                <option value="active">Active</option>
+                <option value="deployed">Deployed</option>
+                <option value="on leave">On Leave</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div className="metric-note">Update your availability</div>
           </div>
         </div>
       </section>
@@ -152,6 +222,16 @@ const VolunteersPage = () => {
           )}
         </section>
       )}
+
+      <section className="section-card">
+        <div className="panel-header" style={{ marginBottom: 16 }}>
+          <div>
+            <div className="eyebrow">Incident Heatmap</div>
+            <h3>Major concern areas with active issues</h3>
+          </div>
+        </div>
+        <CrisisMap incidents={heatmapData} />
+      </section>
     </div>
   );
 };
