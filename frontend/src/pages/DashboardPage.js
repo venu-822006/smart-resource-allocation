@@ -15,7 +15,7 @@ import {
   YAxis,
 } from 'recharts';
 import toast from 'react-hot-toast';
-import { analyticsAPI, needsAPI, volunteerAPI } from '../services/apiService';
+import { analyticsAPI, needsAPI, volunteerAPI, reportAPI } from '../services/apiService';
 import { useAuthStore } from '../store';
 import { formatNumber, humanize } from '../utils';
 import NeedMatchingPanel from '../components/volunteers/NeedMatchingPanel';
@@ -31,7 +31,7 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [coordinatorStatus, setCoordinatorStatus] = useState('active');
-  const [coordinatorStatus, setCoordinatorStatus] = useState('active');
+  const [impactReport, setImpactReport] = useState(null);
   const [showOnboarding, setShowOnboarding] = useState(
   () => !localStorage.getItem('onboardingComplete')
 );
@@ -40,9 +40,10 @@ const DashboardPage = () => {
 
     try {
       const city = user?.location?.city;
-      const [dashboardResult, needsResult] = await Promise.allSettled([
+      const [dashboardResult, needsResult, reportResult] = await Promise.allSettled([
         analyticsAPI.getDashboard(city),
         needsAPI.getAll({ status: 'open', limit: 6, city }),
+        reportAPI.getImpact({ city }),
       ]);
 
       if (dashboardResult.status === 'rejected' && needsResult.status === 'rejected') {
@@ -59,8 +60,14 @@ const DashboardPage = () => {
           ? needsResult.value.data.data || []
           : [];
 
+      const nextReport =
+        reportResult.status === 'fulfilled'
+          ? reportResult.value.data.data
+          : null;
+
       setDashboard(nextDashboard);
       setOpenNeeds(nextNeeds);
+      setImpactReport(nextReport);
       setCoordinatorStatus(user?.status || 'active');
       setSelectedNeedId((current) =>
         current && nextNeeds.some((need) => need._id === current) ? current : nextNeeds[0]?._id || null
@@ -120,9 +127,28 @@ const DashboardPage = () => {
     }
   };
 
-  const handleRefresh = () => {
-    setRefreshing(true);
-    fetchDashboardData();
+  const handleExportReport = async () => {
+    try {
+      const city = user?.location?.city;
+      const response = await fetch(`${process.env.REACT_APP_API_URL || '/api'}/reports/impact/export?format=pdf${city ? `&city=${city}` : ''}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Export failed');
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `impact-report-${city || 'all'}.pdf`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      toast.success('Impact report exported.');
+    } catch (error) {
+      toast.error('Failed to export report.');
+    }
   };
 
   const trendData = (dashboard?.trends || []).map((item) => ({
@@ -337,6 +363,57 @@ const DashboardPage = () => {
                 </div>
               )}
             </div>
+          </section>
+
+          <section className="section-card">
+            <div className="panel-header" style={{ marginBottom: 16 }}>
+              <div>
+                <div className="eyebrow">Impact reports</div>
+                <h3>Response effectiveness summary</h3>
+              </div>
+              <button type="button" className="btn btn-outline" onClick={handleExportReport}>
+                Export PDF
+              </button>
+            </div>
+            {impactReport ? (
+              <div className="stack">
+                <div className="metric-grid" style={{ marginBottom: 16 }}>
+                  <div className="metric-card">
+                    <div className="metric-label">Tasks completed</div>
+                    <div className="metric-value">{formatNumber(impactReport.totalTasksCompleted || 0)}</div>
+                  </div>
+                  <div className="metric-card">
+                    <div className="metric-label">People helped</div>
+                    <div className="metric-value">{formatNumber(impactReport.totalPeopleHelped || 0)}</div>
+                  </div>
+                  <div className="metric-card">
+                    <div className="metric-label">Volunteer hours</div>
+                    <div className="metric-value">{formatNumber(impactReport.totalVolunteerHours || 0)}</div>
+                  </div>
+                  <div className="metric-card">
+                    <div className="metric-label">Avg per task</div>
+                    <div className="metric-value">{formatNumber(impactReport.avgPeoplePerTask || 0)}</div>
+                  </div>
+                </div>
+                <div className="detail-card">
+                  <h4 style={{ marginBottom: 14 }}>Impact by category</h4>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={Object.entries(impactReport.byCategory || {}).map(([category, count]) => ({ category: humanize(category), count }))}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(59, 130, 246, 0.14)" />
+                      <XAxis dataKey="category" tick={{ fill: '#43516e', fontSize: 11 }} />
+                      <YAxis tick={{ fill: '#43516e', fontSize: 12 }} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#10b981" radius={[10, 10, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            ) : (
+              <div className="empty-state">
+                <div className="icon">Report</div>
+                <p>Impact report data will appear once response activities are completed.</p>
+              </div>
+            )}
           </section>
         </div>
       </div>
